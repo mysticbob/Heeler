@@ -76,6 +76,10 @@ presentation value behind a screen, and check the screen itself in the
 Simulator with [the UI runbook](simulator-ui.md). The hosted suites were
 removed to simplify CI; add one back only when the maintainer asks for it.
 
+For terminal links, run `make test-app TEST_SELECTOR='HeelerTests/TerminalLinkTests'`
+for URL policy and modifier flags. Use the [terminal link checks](simulator-ui.md#terminal-links)
+for taps, clicks, and terminal mouse reporting.
+
 ## Opt-in live suites
 
 See [Rex daily workflows](rex-daily-workflows.md) for the project, checkout and independent desktop fixtures. [Rex Chat parity](rex-chat-parity.md) lists the two-peer foreground fixture. [Host services](rex-host-services-parity.md) covers Hand Off, the private read-only GitHub API and in-app banners.
