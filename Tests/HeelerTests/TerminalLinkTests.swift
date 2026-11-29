@@ -23,4 +23,33 @@ struct TerminalLinkTests {
             #expect(!TerminalLinkTapRecognizer.isUnmodified([modifier, .alphaShift]))
         }
     }
+
+    @Test func focusedTerminalOnlyKeepsFingerTapOnCursorRow() {
+        let caret = CGRect(x: 150, y: 356, width: 8, height: 16)
+        let prompt = CGPoint(x: 20, y: 348)
+        let output = CGPoint(x: 20, y: 332)
+
+        #expect(TerminalKeyboardTapTarget.isOnCursorRow(prompt, caretRect: caret))
+        #expect(!TerminalKeyboardTapTarget.isOnCursorRow(output, caretRect: caret))
+        #expect(!TerminalKeyboardTapTarget.isOnCursorRow(CGPoint(x: 20, y: 356), caretRect: caret))
+
+        #expect(TerminalLinkPolicy.preservesFingerTap(
+            localInputEnabled: true, isFirstResponder: true,
+            isOnCursorRow: true, tapAction: .report(raisesKeyboard: true)))
+        #expect(!TerminalLinkPolicy.preservesFingerTap(
+            localInputEnabled: true, isFirstResponder: true,
+            isOnCursorRow: false, tapAction: .report(raisesKeyboard: true)))
+    }
+
+    @Test func fingerTapKeepsKeyboardFocusWhenNeededAndAllowsComposerLinks() {
+        #expect(TerminalLinkPolicy.preservesFingerTap(
+            localInputEnabled: true, isFirstResponder: false,
+            isOnCursorRow: false, tapAction: .report(raisesKeyboard: true)))
+        #expect(!TerminalLinkPolicy.preservesFingerTap(
+            localInputEnabled: true, isFirstResponder: false,
+            isOnCursorRow: false, tapAction: .report(raisesKeyboard: false)))
+        #expect(!TerminalLinkPolicy.preservesFingerTap(
+            localInputEnabled: false, isFirstResponder: false,
+            isOnCursorRow: true, tapAction: .report(raisesKeyboard: true)))
+    }
 }

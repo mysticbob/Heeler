@@ -26,6 +26,13 @@ enum TerminalKeyboardTapTarget {
     /// the keyboard no matter where the caret sits.
     static let alternateScreenBottomFraction: CGFloat = 0.25
 
+    /// Ghostty reports the caret at the cell's bottom, with its cell height.
+    static func isOnCursorRow(_ point: CGPoint, caretRect: CGRect) -> Bool {
+        caretRect.height > 0
+            && point.y >= caretRect.minY - caretRect.height
+            && point.y < caretRect.minY
+    }
+
     static func alternateScreenBottomRegion(in bounds: CGRect) -> CGRect {
         guard !bounds.isEmpty else { return .null }
         let height = bounds.height * alternateScreenBottomFraction

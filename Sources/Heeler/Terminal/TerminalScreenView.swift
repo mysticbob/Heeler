@@ -14,6 +14,14 @@ enum TerminalLinkPolicy {
         guard scheme == "http" || scheme == "https", url.host != nil else { return nil }
         return url
     }
+
+    static func preservesFingerTap(
+        localInputEnabled: Bool, isFirstResponder: Bool,
+        isOnCursorRow: @autoclosure () -> Bool, tapAction: @autoclosure () -> TerminalTapAction
+    ) -> Bool {
+        guard localInputEnabled else { return false }
+        return isOnCursorRow() || (!isFirstResponder && tapAction() == .report(raisesKeyboard: true))
+    }
 }
 
 /// The standard keyboard asks the terminal for clipboard state synchronously.
@@ -1261,9 +1269,13 @@ final class HeelerTerminalView: UITerminalView, TerminalByteSink {
     func linkCandidate(at point: CGPoint, isPointer: Bool) -> String? {
         guard !hasInlineSelection, touchMenuDismissalObserver == nil,
               !isTouchScrollMomentumRunning else { return nil }
-        // Let the native tap focus the terminal where it normally would.
-        // This also applies when the input area changes during the gesture.
-        if !isPointer, isLocalInputEnabled, tapAction(at: point) == .report(raisesKeyboard: true) {
+        if !isPointer, TerminalLinkPolicy.preservesFingerTap(
+            localInputEnabled: isLocalInputEnabled,
+            isFirstResponder: isFirstResponder,
+            isOnCursorRow: TerminalKeyboardTapTarget.isOnCursorRow(
+                point, caretRect: caretRect(for: endOfDocument)),
+            tapAction: tapAction(at: point))
+        {
             return nil
         }
         return webLink(at: point, isPointer: isPointer)
