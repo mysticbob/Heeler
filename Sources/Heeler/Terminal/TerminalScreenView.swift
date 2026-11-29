@@ -909,8 +909,7 @@ final class HeelerTerminalView: UITerminalView, TerminalByteSink {
     private var touchMenuDismissalObserver: TerminalMenuDismissalObserver?
     private var nativeTapWillReportPosition = false
     private var tapStartedWithEditMenu = false
-    /// Set in `touchesBegan` and read only by the link tap, so Ghostty's tap
-    /// can clear its own copy without hiding a fling from this one.
+    /// Lets the native single tap stop a fling without clicking.
     private var touchStoppedMomentum = false
 
     override var inputView: UIView? {
@@ -1270,7 +1269,7 @@ final class HeelerTerminalView: UITerminalView, TerminalByteSink {
         if gesture.numberOfTapsRequired > 1 {
             guard gesture.delaysReportedInput else { return }
             for click in gesture.completedClicks {
-                forwardCapturedPointerClick(press: click.press, release: click.release)
+                forwardCapturedPointerClick(click)
             }
             return
         }
@@ -1280,13 +1279,16 @@ final class HeelerTerminalView: UITerminalView, TerminalByteSink {
         onOpenLink?(url)
     }
 
-    private func forwardCapturedPointerClick(press: CGPoint, release: CGPoint) {
+    func forwardCapturedPointerClick(_ click: TerminalPointerClick) {
         guard isMouseCaptured else { return }
-        movePointerForReplay(to: press)
+        movePointerForReplay(to: click.press)
         sendMouseButton(state: GHOSTTY_MOUSE_PRESS, button: GHOSTTY_MOUSE_LEFT)
-        movePointerForReplay(to: release)
+        for point in click.moves {
+            sendMousePos(x: Double(point.x), y: Double(point.y))
+        }
+        sendMousePos(x: Double(click.release.x), y: Double(click.release.y))
         sendMouseButton(state: GHOSTTY_MOUSE_RELEASE, button: GHOSTTY_MOUSE_LEFT)
-        noteNativePointerPosition(release, modifiers: [])
+        noteNativePointerPosition(click.release, modifiers: [])
     }
 
     private func movePointerForReplay(to point: CGPoint) {
